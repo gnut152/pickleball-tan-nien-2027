@@ -34,7 +34,12 @@ export default function OverviewTab({
     <div>
       <section
         className="hero-card"
-        style={{ position: 'relative', overflow: 'hidden', background: '#0D4B2E' }}
+        style={{
+          position: 'relative',
+          overflow: 'hidden',
+          background: '#0D4B2E',
+          minHeight: 300,
+        }}
       >
         <img
           src="/images/hero-banner.webp"
@@ -47,7 +52,7 @@ export default function OverviewTab({
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            objectPosition: 'right center',
+            objectPosition: 'right 18%',
             zIndex: 0,
           }}
         />
@@ -57,7 +62,7 @@ export default function OverviewTab({
             position: 'absolute',
             inset: 0,
             background:
-              'linear-gradient(95deg, rgba(13, 75, 46, 0.96) 0%, rgba(13, 75, 46, 0.78) 52%, rgba(13, 75, 46, 0.25) 100%)',
+              'linear-gradient(95deg, rgba(13, 75, 46, 0.96) 0%, rgba(13, 75, 46, 0.78) 46%, rgba(13, 75, 46, 0.12) 100%)',
             zIndex: 1,
           }}
         />

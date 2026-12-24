@@ -304,9 +304,9 @@ export default function DrawTab({
           loading="lazy"
           style={{
             width: '100%',
-            height: 155,
+            height: 'clamp(170px, 24vw, 250px)',
             objectFit: 'cover',
-            objectPosition: 'center',
+            objectPosition: 'center 42%',
             display: 'block',
           }}
         />
