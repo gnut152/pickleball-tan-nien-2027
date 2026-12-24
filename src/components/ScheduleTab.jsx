@@ -71,8 +71,21 @@ export default function ScheduleTab({ teams, matches, isAdmin, onUpdateMatch }) 
         </div>
 
         {visible.length === 0 ? (
-          <div className="empty-state">
-            Chưa có lịch thi đấu vòng bảng. Hãy vào mục Bốc thăm để chia cặp và sinh lịch.
+          <div className="empty-state" style={{ background: '#EFF3F0', borderRadius: 12, padding: '28px 16px' }}>
+            <img
+              src="/images/schedule-empty.webp"
+              alt="Chưa có lịch thi đấu vòng bảng"
+              loading="lazy"
+              style={{
+                width: 180,
+                height: 180,
+                objectFit: 'contain',
+                margin: '0 auto 12px',
+                display: 'block',
+                borderRadius: 12,
+              }}
+            />
+            <p>Chưa có lịch thi đấu vòng bảng. Hãy vào mục Bốc thăm để chia cặp và sinh lịch.</p>
           </div>
         ) : (
           <div className="match-grid">

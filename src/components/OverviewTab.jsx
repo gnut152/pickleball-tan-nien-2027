@@ -32,8 +32,36 @@ export default function OverviewTab({
 
   return (
     <div>
-      <section className="hero-card">
-        <div>
+      <section
+        className="hero-card"
+        style={{ position: 'relative', overflow: 'hidden', background: '#0D4B2E' }}
+      >
+        <img
+          src="/images/hero-banner.webp"
+          alt="Minh họa Giải Pickleball Nội Bộ Tân Niên 2027"
+          loading="eager"
+          fetchPriority="high"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            objectPosition: 'right center',
+            zIndex: 0,
+          }}
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background:
+              'linear-gradient(95deg, rgba(13, 75, 46, 0.96) 0%, rgba(13, 75, 46, 0.78) 52%, rgba(13, 75, 46, 0.25) 100%)',
+            zIndex: 1,
+          }}
+        />
+        <div style={{ position: 'relative', zIndex: 2 }}>
           <h2>Giải Pickleball Nội Bộ Tân Niên 2027</h2>
           <p>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginRight: 16 }}>
@@ -62,8 +90,8 @@ export default function OverviewTab({
           </div>
         </div>
 
-        <div>
-          <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.06em', opacity: 0.85, marginBottom: 8 }}>
+        <div style={{ position: 'relative', zIndex: 2 }}>
+          <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.06em', opacity: 0.9, marginBottom: 8 }}>
             Đếm ngược tới giờ khai cuộc
           </div>
           <div className="countdown-grid">

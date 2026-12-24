@@ -97,6 +97,30 @@ export default function RegisterTab({
           </h3>
         </div>
 
+        <div
+          style={{
+            background: '#EFF3F0',
+            borderRadius: 12,
+            padding: 10,
+            marginBottom: 16,
+            display: 'flex',
+            justifyContent: 'center',
+          }}
+        >
+          <img
+            src="/images/register-card.webp"
+            alt="Minh họa đăng ký vận động viên Pickleball"
+            loading="lazy"
+            style={{
+              width: '100%',
+              maxWidth: 260,
+              maxHeight: 170,
+              objectFit: 'contain',
+              display: 'block',
+            }}
+          />
+        </div>
+
         {!config.registrationOpen && !isAdmin ? (
           <div className="empty-state">
             <p style={{ fontWeight: 700, color: 'var(--danger)', marginBottom: 6 }}>
@@ -129,26 +153,28 @@ export default function RegisterTab({
               />
             </div>
 
-            <div className="form-row" style={{ alignItems: 'center', marginBottom: 16 }}>
-              <div className="form-group" style={{ marginBottom: 0 }}>
-                <label htmlFor="reg-gender">Giới tính</label>
-                <select
-                  id="reg-gender"
-                  value={form.gender}
-                  onChange={(e) => setForm({ ...form, gender: e.target.value })}
-                >
-                  <option value="Nam">Nam</option>
-                  <option value="Nữ">Nữ</option>
-                </select>
-              </div>
-              <label className="checkbox-row" style={{ marginTop: 18, cursor: 'default' }}>
+            <div className="form-group">
+              <label htmlFor="reg-gender">Giới tính</label>
+              <select
+                id="reg-gender"
+                value={form.gender}
+                onChange={(e) => setForm({ ...form, gender: e.target.value })}
+              >
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label className="checkbox-row" style={{ cursor: 'default', flexWrap: 'wrap' }}>
                 <input
                   type="checkbox"
                   checked={true}
                   disabled={true}
                   readOnly
                 />
-                Tham gia Gala Dinner <span className="badge badge-b">Bắt buộc</span>
+                <span>Tham gia Gala Dinner</span>
+                <span className="badge badge-b">Bắt buộc</span>
               </label>
             </div>
 

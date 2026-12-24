@@ -289,6 +289,29 @@ export default function DrawTab({
 
   return (
     <div>
+      <div
+        style={{
+          borderRadius: 14,
+          overflow: 'hidden',
+          marginBottom: 18,
+          background: '#0D4B2E',
+          boxShadow: 'var(--shadow-sm)',
+        }}
+      >
+        <img
+          src="/images/draw-banner.webp"
+          alt="Bốc thăm chia cặp Pickleball Tân Niên 2027"
+          loading="lazy"
+          style={{
+            width: '100%',
+            height: 155,
+            objectFit: 'cover',
+            objectPosition: 'center',
+            display: 'block',
+          }}
+        />
+      </div>
+
       {/* ===== PHẦN 1: CHỈ HIỂN THỊ KHI ĐĂNG NHẬP BTC ===== */}
       {isAdmin && (
         <section className="panel" style={{ borderColor: 'var(--primary)' }}>

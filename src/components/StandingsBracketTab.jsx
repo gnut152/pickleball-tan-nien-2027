@@ -73,10 +73,47 @@ export default function StandingsBracketTab({
   return (
     <div>
       {champion && (
-        <div className="champion-banner">
-          <Trophy size={32} color="#d97706" style={{ marginBottom: 6 }} />
-          <h3>NHÀ VÔ ĐỊCH PICKLEBALL TÂN NIÊN 2027</h3>
-          <div style={{ fontSize: '1.3rem', fontWeight: 800, color: '#0f1f1c' }}>
+        <div
+          className="champion-banner"
+          style={{
+            position: 'relative',
+            overflow: 'hidden',
+            background: '#0D4B2E',
+            border: '1px solid #FF6B1A',
+            padding: '32px 20px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
+          <img
+            src="/images/champion-banner.webp"
+            alt="Vinh danh Nhà Vô Địch Pickleball Tân Niên 2027"
+            loading="lazy"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'center',
+              zIndex: 0,
+            }}
+          />
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'rgba(13, 75, 46, 0.62)',
+              zIndex: 1,
+            }}
+          />
+          <h3 style={{ position: 'relative', zIndex: 2, color: '#fde68a', textShadow: '0 2px 6px rgba(0,0,0,0.4)' }}>
+            NHÀ VÔ ĐỊCH PICKLEBALL TÂN NIÊN 2027
+          </h3>
+          <div style={{ position: 'relative', zIndex: 2, fontSize: '1.3rem', fontWeight: 800, color: '#ffffff', textShadow: '0 2px 6px rgba(0,0,0,0.4)' }}>
             {renderTeamLabel(champion)}
           </div>
         </div>

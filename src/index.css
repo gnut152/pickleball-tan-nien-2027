@@ -159,7 +159,7 @@ body {
 
 /* Hero Banner */
 .hero-card {
-  background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+  background: #0D4B2E;
   color: #ffffff;
   border-radius: var(--radius-lg);
   padding: 28px;
