@@ -1,0 +1,12 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "tournaments": {
+      "tan_nien_2027": {
+        ".read": true,
+        ".write": true
+      }
+    }
+  }
+}
