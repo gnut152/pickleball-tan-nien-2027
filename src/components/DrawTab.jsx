@@ -296,6 +296,9 @@ export default function DrawTab({
           marginBottom: 18,
           background: '#0D4B2E',
           boxShadow: 'var(--shadow-sm)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
         }}
       >
         <img
@@ -304,9 +307,8 @@ export default function DrawTab({
           loading="lazy"
           style={{
             width: '100%',
-            height: 'clamp(170px, 24vw, 250px)',
-            objectFit: 'cover',
-            objectPosition: 'center 42%',
+            maxHeight: 360,
+            objectFit: 'contain',
             display: 'block',
           }}
         />
