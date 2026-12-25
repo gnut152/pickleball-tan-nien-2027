@@ -18,6 +18,8 @@ import {
   resetDrawOnly,
   addPlayer,
   removePlayer,
+  voteTournamentDate,
+  removeDateVote,
   saveMatches,
   updateMatch,
 } from './firebase';
@@ -41,6 +43,7 @@ export default function App() {
     config: DEFAULT_CONFIG,
     btcConfig: DEFAULT_BTC_CONFIG,
     draws: {},
+    dateVotes: {},
     players: [],
     teams: [],
     matches: [],
@@ -159,12 +162,15 @@ export default function App() {
         {activeTab === 'overview' && (
           <OverviewTab
             config={data.config}
+            dateVotes={data.dateVotes}
             players={data.players}
             teams={data.teams}
             matches={data.matches}
             isAdmin={isAdmin}
             onNavigate={setActiveTab}
             onUpdateConfig={saveConfig}
+            onVoteDate={voteTournamentDate}
+            onRemoveVote={removeDateVote}
           />
         )}
 

@@ -54,7 +54,7 @@ export function normalizeTeams(val) {
 
 export const DEFAULT_CONFIG = {
   title: 'Pickleball Nội Bộ Tân Niên 2027',
-  date: '2027-01-09T07:30:00+07:00',
+  date: '2027-01-09T14:00:00+07:00',
   venue: 'Cụm Sân Pickleball Nội Bộ',
   registrationOpen: true,
   adminPin: '2027',
@@ -97,6 +97,12 @@ function normalizeSnapshot(val = {}) {
     if (v && typeof v === 'object') cleanPlan[k] = v;
   });
 
+  const rawDateVotes = val.dateVotes && typeof val.dateVotes === 'object' ? val.dateVotes : {};
+  const cleanDateVotes = {};
+  Object.entries(rawDateVotes).forEach(([k, v]) => {
+    if (v && typeof v === 'object' && v.dateOption) cleanDateVotes[k] = v;
+  });
+
   return {
     config: {
       ...DEFAULT_CONFIG,
@@ -113,6 +119,7 @@ function normalizeSnapshot(val = {}) {
         : 'draft',
     },
     draws: cleanDraws,
+    dateVotes: cleanDateVotes,
     players: normalizeArray(val.players),
     teams: normalizeTeams(val.teams),
     matches: normalizeArray(val.matches),
@@ -185,6 +192,76 @@ export async function saveConfig(partialConfig) {
     if (isPermissionError(err)) {
       activateLocalFallback(err?.message || 'permission_denied');
       return saveConfig(partialConfig);
+    }
+    throw err;
+  }
+}
+
+/**
+ * Bình chọn ngày tổ chức (2027-01-09 hoặc 2027-01-16).
+ * Mỗi người dùng 1 key chuẩn hóa theo tên để có thể đổi phiếu mà không bị trùng.
+ */
+export async function voteTournamentDate({ name, dateOption }) {
+  const cleanName = (name || '').trim();
+  if (!cleanName) throw new Error('Vui lòng nhập tên của bạn để bình chọn.');
+  if (!['2027-01-09', '2027-01-16'].includes(dateOption)) {
+    throw new Error('Ngày bình chọn không hợp lệ.');
+  }
+
+  // Firebase key không cho phép . # $ [ ] /
+  const voterKey = cleanName
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '') || `v_${Date.now()}`;
+
+  const record = {
+    id: voterKey,
+    name: cleanName,
+    dateOption,
+    votedAt: Date.now(),
+  };
+
+  if (useLocalFallback) {
+    const state = readLocalState();
+    state.dateVotes = { ...(state.dateVotes || {}), [voterKey]: record };
+    writeLocalState(state);
+    return record;
+  }
+
+  try {
+    await runTransaction(dbRef('dateVotes'), (current) => {
+      const next = current && typeof current === 'object' ? { ...current } : {};
+      next[voterKey] = record;
+      return next;
+    });
+    return record;
+  } catch (err) {
+    if (isPermissionError(err)) {
+      activateLocalFallback(err?.message || 'permission_denied');
+      return voteTournamentDate({ name: cleanName, dateOption });
+    }
+    throw err;
+  }
+}
+
+export async function removeDateVote(voterKey) {
+  if (!voterKey) return;
+  if (useLocalFallback) {
+    const state = readLocalState();
+    const next = { ...(state.dateVotes || {}) };
+    delete next[voterKey];
+    state.dateVotes = next;
+    writeLocalState(state);
+    return;
+  }
+  try {
+    return await remove(dbRef(`dateVotes/${voterKey}`));
+  } catch (err) {
+    if (isPermissionError(err)) {
+      activateLocalFallback(err?.message || 'permission_denied');
+      return removeDateVote(voterKey);
     }
     throw err;
   }
