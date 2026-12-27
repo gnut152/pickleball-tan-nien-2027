@@ -13,6 +13,8 @@ import {
   DEFAULT_BTC_CONFIG,
   subscribeTournament,
   saveConfig,
+  savePaymentConfig,
+  togglePlayerPaid,
   saveBtcConfig,
   claimDrawSlot,
   resetDrawOnly,
@@ -182,6 +184,8 @@ export default function App() {
             isAdmin={isAdmin}
             onAddPlayer={addPlayer}
             onRemovePlayer={removePlayer}
+            onSavePaymentConfig={savePaymentConfig}
+            onTogglePlayerPaid={togglePlayerPaid}
           />
         )}
 

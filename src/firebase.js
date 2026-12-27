@@ -52,6 +52,15 @@ export function normalizeTeams(val) {
   return normalizeArray(val).filter((t) => t && (t.id || t.teamCode));
 }
 
+export const DEFAULT_PAYMENT_CONFIG = {
+  bankId: '',
+  accountNo: '',
+  accountName: '',
+  feeAmount: 300000,
+  memoPrefix: 'PICKLEBIA',
+  paymentNote: '',
+};
+
 export const DEFAULT_CONFIG = {
   title: 'Pickleball Nội Bộ Tân Niên 2027',
   date: '2027-01-09T13:30:00+07:00',
@@ -64,6 +73,7 @@ export const DEFAULT_CONFIG = {
   pointsToWinKnockout: 15,
   drawRule: 'balanced', // 'balanced' | 'random' | 'mixed'
   avoidSameDept: true,
+  payment: DEFAULT_PAYMENT_CONFIG,
 };
 
 export const DEFAULT_BTC_CONFIG = {
@@ -84,6 +94,8 @@ function notifyStatus(status, detail = '') {
 
 function normalizeSnapshot(val = {}) {
   const rawConfig = val.config && typeof val.config === 'object' ? val.config : {};
+  const rawPayment =
+    rawConfig.payment && typeof rawConfig.payment === 'object' ? rawConfig.payment : {};
   const rawBtc = val.btcConfig && typeof val.btcConfig === 'object' ? val.btcConfig : {};
   const rawDraws = val.draws && typeof val.draws === 'object' ? val.draws : {};
   const cleanDraws = {};
@@ -103,10 +115,21 @@ function normalizeSnapshot(val = {}) {
     if (v && typeof v === 'object' && v.dateOption) cleanDateVotes[k] = v;
   });
 
+  const normalizedPlayers = normalizeArray(val.players).map((p) => ({
+    ...p,
+    phone: typeof p.phone === 'string' ? p.phone : '',
+    isPaid: Boolean(p.isPaid),
+  }));
+
   return {
     config: {
       ...DEFAULT_CONFIG,
       ...rawConfig,
+      payment: {
+        ...DEFAULT_PAYMENT_CONFIG,
+        ...rawPayment,
+        feeAmount: Number(rawPayment.feeAmount) || 0,
+      },
     },
     btcConfig: {
       ...DEFAULT_BTC_CONFIG,
@@ -120,7 +143,7 @@ function normalizeSnapshot(val = {}) {
     },
     draws: cleanDraws,
     dateVotes: cleanDateVotes,
-    players: normalizeArray(val.players),
+    players: normalizedPlayers,
     teams: normalizeTeams(val.teams),
     matches: normalizeArray(val.matches),
   };
@@ -192,6 +215,63 @@ export async function saveConfig(partialConfig) {
     if (isPermissionError(err)) {
       activateLocalFallback(err?.message || 'permission_denied');
       return saveConfig(partialConfig);
+    }
+    throw err;
+  }
+}
+
+export async function savePaymentConfig(payment) {
+  const payload = {
+    bankId: (payment.bankId || '').trim().toUpperCase(),
+    accountNo: (payment.accountNo || '').trim().replace(/\s+/g, ''),
+    accountName: (payment.accountName || '').trim().toUpperCase(),
+    feeAmount: Math.max(0, Math.round(Number(payment.feeAmount) || 0)),
+    memoPrefix: (payment.memoPrefix || 'PICKLEBIA').trim().toUpperCase(),
+    paymentNote: (payment.paymentNote || '').trim(),
+  };
+
+  if (useLocalFallback) {
+    const state = readLocalState();
+    state.config = {
+      ...state.config,
+      payment: payload,
+    };
+    writeLocalState(state);
+    return payload;
+  }
+  try {
+    await update(dbRef('config/payment'), payload);
+    return payload;
+  } catch (err) {
+    if (isPermissionError(err)) {
+      activateLocalFallback(err?.message || 'permission_denied');
+      return savePaymentConfig(payload);
+    }
+    throw err;
+  }
+}
+
+export async function togglePlayerPaid(playerId, isPaid) {
+  if (!playerId) return;
+  const paidVal = Boolean(isPaid);
+  if (useLocalFallback) {
+    const state = readLocalState();
+    state.players = state.players.map((p) =>
+      p.id === playerId ? { ...p, isPaid: paidVal } : p
+    );
+    writeLocalState(state);
+    return paidVal;
+  }
+  try {
+    await update(dbRef(`players/${playerId}`), {
+      isPaid: paidVal,
+      paidAt: paidVal ? Date.now() : null,
+    });
+    return paidVal;
+  } catch (err) {
+    if (isPermissionError(err)) {
+      activateLocalFallback(err?.message || 'permission_denied');
+      return togglePlayerPaid(playerId, paidVal);
     }
     throw err;
   }
