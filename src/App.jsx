@@ -20,6 +20,11 @@ import {
   resetDrawOnly,
   addPlayer,
   removePlayer,
+  saveFinanceIncome,
+  removeFinanceIncome,
+  saveFinanceExpense,
+  removeFinanceExpense,
+  toggleExpenseReimbursed,
   voteTournamentDate,
   removeDateVote,
   saveMatches,
@@ -30,6 +35,7 @@ import RegisterTab from './components/RegisterTab';
 import DrawTab from './components/DrawTab';
 import ScheduleTab from './components/ScheduleTab';
 import StandingsBracketTab from './components/StandingsBracketTab';
+import FundTransparencyView from './components/FundTransparencyView';
 
 const TABS = [
   { id: 'overview', label: 'Tổng quan', icon: LayoutDashboard },
@@ -41,11 +47,15 @@ const TABS = [
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('overview');
+  const [showFundView, setShowFundView] = useState(
+    () => typeof window !== 'undefined' && window.location.hash === '#quy'
+  );
   const [data, setData] = useState({
     config: DEFAULT_CONFIG,
     btcConfig: DEFAULT_BTC_CONFIG,
     draws: {},
     dateVotes: {},
+    finance: { extraIncomes: [], expenses: [] },
     players: [],
     teams: [],
     matches: [],
@@ -55,6 +65,30 @@ export default function App() {
   const [showPinModal, setShowPinModal] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setShowFundView(window.location.hash === '#quy');
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const openFundView = () => {
+    if (window.location.hash !== '#quy') {
+      window.location.hash = '#quy';
+    }
+    setShowFundView(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const selectMainTab = (tabId) => {
+    if (window.location.hash === '#quy') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    setShowFundView(false);
+    setActiveTab(tabId);
+  };
 
   useEffect(() => {
     const unsub = subscribeTournament(
@@ -149,8 +183,8 @@ export default function App() {
               <button
                 key={t.id}
                 id={`tab-${t.id}`}
-                className={`nav-tab ${activeTab === t.id ? 'active' : ''}`}
-                onClick={() => setActiveTab(t.id)}
+                className={`nav-tab ${!showFundView && activeTab === t.id ? 'active' : ''}`}
+                onClick={() => selectMainTab(t.id)}
               >
                 <Icon size={16} />
                 {t.label}
@@ -161,6 +195,22 @@ export default function App() {
       </nav>
 
       <main className="main-container">
+        {showFundView ? (
+          <FundTransparencyView
+            config={data.config}
+            players={data.players}
+            finance={data.finance}
+            isAdmin={isAdmin}
+            onBack={() => selectMainTab('overview')}
+            onTogglePlayerPaid={togglePlayerPaid}
+            onSaveExpense={saveFinanceExpense}
+            onRemoveExpense={removeFinanceExpense}
+            onToggleExpenseReimbursed={toggleExpenseReimbursed}
+            onSaveIncome={saveFinanceIncome}
+            onRemoveIncome={removeFinanceIncome}
+          />
+        ) : (
+          <>
         {activeTab === 'overview' && (
           <OverviewTab
             config={data.config}
@@ -169,7 +219,8 @@ export default function App() {
             teams={data.teams}
             matches={data.matches}
             isAdmin={isAdmin}
-            onNavigate={setActiveTab}
+            onNavigate={selectMainTab}
+            onOpenFund={openFundView}
             onUpdateConfig={saveConfig}
             onVoteDate={voteTournamentDate}
             onRemoveVote={removeDateVote}
@@ -223,6 +274,8 @@ export default function App() {
             onSaveMatches={saveMatches}
             onUpdateMatch={updateMatch}
           />
+        )}
+          </>
         )}
       </main>
 

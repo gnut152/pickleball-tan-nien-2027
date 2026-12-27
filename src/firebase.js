@@ -121,6 +121,21 @@ function normalizeSnapshot(val = {}) {
     isPaid: Boolean(p.isPaid),
   }));
 
+  const rawFinance = val.finance && typeof val.finance === 'object' ? val.finance : {};
+  const normalizedExtraIncomes = normalizeArray(rawFinance.extraIncomes).map((item) => ({
+    ...item,
+    amount: Math.max(0, Number(item.amount) || 0),
+    sourceType: item.sourceType === 'sponsor' ? 'sponsor' : 'other',
+    status: item.status === 'pledged' ? 'pledged' : 'received',
+  }));
+  const normalizedExpenses = normalizeArray(rawFinance.expenses).map((item) => ({
+    ...item,
+    plannedAmount: Math.max(0, Number(item.plannedAmount) || 0),
+    actualAmount: Math.max(0, Number(item.actualAmount) || 0),
+    status: ['planned', 'deposited', 'paid'].includes(item.status) ? item.status : 'planned',
+    isReimbursed: Boolean(item.isReimbursed),
+  }));
+
   return {
     config: {
       ...DEFAULT_CONFIG,
@@ -143,6 +158,10 @@ function normalizeSnapshot(val = {}) {
     },
     draws: cleanDraws,
     dateVotes: cleanDateVotes,
+    finance: {
+      extraIncomes: normalizedExtraIncomes,
+      expenses: normalizedExpenses,
+    },
     players: normalizedPlayers,
     teams: normalizeTeams(val.teams),
     matches: normalizeArray(val.matches),
@@ -272,6 +291,154 @@ export async function togglePlayerPaid(playerId, isPaid) {
     if (isPermissionError(err)) {
       activateLocalFallback(err?.message || 'permission_denied');
       return togglePlayerPaid(playerId, paidVal);
+    }
+    throw err;
+  }
+}
+
+export async function saveFinanceIncome(item) {
+  const id = item.id || `inc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  const record = {
+    id,
+    title: (item.title || '').trim(),
+    amount: Math.max(0, Math.round(Number(item.amount) || 0)),
+    sourceType: item.sourceType === 'sponsor' ? 'sponsor' : 'other',
+    payerName: (item.payerName || '').trim(),
+    status: item.status === 'pledged' ? 'pledged' : 'received',
+    note: (item.note || '').trim(),
+    createdAt: item.createdAt || Date.now(),
+  };
+
+  if (useLocalFallback) {
+    const state = readLocalState();
+    const list = normalizeArray(state.finance?.extraIncomes).filter((x) => x.id !== id);
+    state.finance = {
+      ...(state.finance || { extraIncomes: [], expenses: [] }),
+      extraIncomes: [...list, record],
+    };
+    writeLocalState(state);
+    return record;
+  }
+  try {
+    await set(dbRef(`finance/extraIncomes/${id}`), record);
+    return record;
+  } catch (err) {
+    if (isPermissionError(err)) {
+      activateLocalFallback(err?.message || 'permission_denied');
+      return saveFinanceIncome(record);
+    }
+    throw err;
+  }
+}
+
+export async function removeFinanceIncome(id) {
+  if (!id) return;
+  if (useLocalFallback) {
+    const state = readLocalState();
+    state.finance = {
+      ...(state.finance || { extraIncomes: [], expenses: [] }),
+      extraIncomes: normalizeArray(state.finance?.extraIncomes).filter((x) => x.id !== id),
+    };
+    writeLocalState(state);
+    return;
+  }
+  try {
+    return await remove(dbRef(`finance/extraIncomes/${id}`));
+  } catch (err) {
+    if (isPermissionError(err)) {
+      activateLocalFallback(err?.message || 'permission_denied');
+      return removeFinanceIncome(id);
+    }
+    throw err;
+  }
+}
+
+export async function saveFinanceExpense(item) {
+  const id = item.id || `exp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  const rawUrl = (item.receiptUrl || '').trim();
+  const safeReceiptUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : '';
+  const record = {
+    id,
+    title: (item.title || '').trim(),
+    category: (item.category || 'Khác (thi giải)').trim(),
+    plannedAmount: Math.max(0, Math.round(Number(item.plannedAmount) || 0)),
+    actualAmount: Math.max(0, Math.round(Number(item.actualAmount) || 0)),
+    status: ['planned', 'deposited', 'paid'].includes(item.status) ? item.status : 'planned',
+    paidBy: (item.paidBy || '').trim(),
+    isReimbursed: Boolean(item.isReimbursed),
+    note: (item.note || '').trim(),
+    receiptUrl: safeReceiptUrl,
+    updatedAt: Date.now(),
+  };
+
+  if (useLocalFallback) {
+    const state = readLocalState();
+    const list = normalizeArray(state.finance?.expenses).filter((x) => x.id !== id);
+    state.finance = {
+      ...(state.finance || { extraIncomes: [], expenses: [] }),
+      expenses: [...list, record],
+    };
+    writeLocalState(state);
+    return record;
+  }
+  try {
+    await set(dbRef(`finance/expenses/${id}`), record);
+    return record;
+  } catch (err) {
+    if (isPermissionError(err)) {
+      activateLocalFallback(err?.message || 'permission_denied');
+      return saveFinanceExpense(record);
+    }
+    throw err;
+  }
+}
+
+export async function removeFinanceExpense(id) {
+  if (!id) return;
+  if (useLocalFallback) {
+    const state = readLocalState();
+    state.finance = {
+      ...(state.finance || { extraIncomes: [], expenses: [] }),
+      expenses: normalizeArray(state.finance?.expenses).filter((x) => x.id !== id),
+    };
+    writeLocalState(state);
+    return;
+  }
+  try {
+    return await remove(dbRef(`finance/expenses/${id}`));
+  } catch (err) {
+    if (isPermissionError(err)) {
+      activateLocalFallback(err?.message || 'permission_denied');
+      return removeFinanceExpense(id);
+    }
+    throw err;
+  }
+}
+
+export async function toggleExpenseReimbursed(id, isReimbursed) {
+  if (!id) return;
+  const val = Boolean(isReimbursed);
+  if (useLocalFallback) {
+    const state = readLocalState();
+    state.finance = {
+      ...(state.finance || { extraIncomes: [], expenses: [] }),
+      expenses: normalizeArray(state.finance?.expenses).map((x) =>
+        x.id === id ? { ...x, isReimbursed: val, updatedAt: Date.now() } : x
+      ),
+    };
+    writeLocalState(state);
+    return val;
+  }
+  try {
+    await update(dbRef(`finance/expenses/${id}`), {
+      isReimbursed: val,
+      updatedAt: Date.now(),
+    });
+    return val;
+  } catch (err) {
+    if (isPermissionError(err)) {
+      activateLocalFallback(err?.message || 'permission_denied');
+      return toggleExpenseReimbursed(id, val);
     }
     throw err;
   }

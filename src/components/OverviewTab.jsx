@@ -33,6 +33,7 @@ export default function OverviewTab({
   matches,
   isAdmin,
   onNavigate,
+  onOpenFund,
   onUpdateConfig,
   onVoteDate,
   onRemoveVote,
@@ -175,7 +176,19 @@ export default function OverviewTab({
           <h3 className="panel-title">
             <CalendarCheck size={18} color="var(--primary)" /> Đã chốt ngày tổ chức chính thức: Thứ Bảy, 09/01/2027
           </h3>
-          <span className="badge badge-done">Đã chốt</span>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <span className="badge badge-done">Đã chốt</span>
+            {onOpenFund && (
+              <button
+                id="open-fund-btn"
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={onOpenFund}
+              >
+                💰 Minh bạch quỹ
+              </button>
+            )}
+          </div>
         </div>
         <p style={{ marginTop: 8, marginBottom: 0, fontSize: '0.9rem', color: 'var(--text-muted)' }}>
           Check-in từ <strong className="mono" style={{ color: 'var(--text)' }}>13:30</strong> · Tiệc Gala Dinner Tân Niên bắt đầu lúc <strong className="mono" style={{ color: 'var(--text)' }}>18:00</strong>. Hạn chốt danh sách VĐV dự kiến: <strong className="mono" style={{ color: 'var(--text)' }}>07/01/2027</strong>.
