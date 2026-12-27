@@ -19,6 +19,12 @@ import {
   generateGroupSchedule,
 } from '../utils/tournamentLogic';
 
+function getPhoneLast4(rawPhone) {
+  const digits = String(rawPhone || '').replace(/\D/g, '');
+  if (digits.length < 4) return null;
+  return digits.slice(-4);
+}
+
 export default function DrawTab({
   config,
   btcConfig,
@@ -50,6 +56,7 @@ export default function DrawTab({
   const [spinCode, setSpinCode] = useState('A1');
   const [claimResult, setClaimResult] = useState(null);
   const [claimError, setClaimError] = useState('');
+  const [phoneLast4Input, setPhoneLast4Input] = useState('');
   const claimLockRef = useRef(false);
 
   const drawStatus = btcConfig?.drawStatus || 'draft';
@@ -247,6 +254,7 @@ export default function DrawTab({
     setSpinning(false);
     setClaimResult(null);
     setClaimError('');
+    setPhoneLast4Input('');
     setSpinCode(expectedCodes[0] || 'A1');
   };
 
@@ -255,10 +263,20 @@ export default function DrawTab({
     setSelectedPlayer(null);
     setClaimResult(null);
     setClaimError('');
+    setPhoneLast4Input('');
   };
 
   const handleConfirmClaim = async () => {
     if (!selectedPlayer || claimLockRef.current || spinning || claimResult) return;
+
+    const expectedLast4 = getPhoneLast4(selectedPlayer.phone);
+    if (!isAdmin && expectedLast4) {
+      if (phoneLast4Input !== expectedLast4) {
+        setClaimError('4 số cuối SĐT chưa khớp, vui lòng kiểm tra lại.');
+        return;
+      }
+    }
+
     claimLockRef.current = true;
     setSpinning(true);
     setClaimError('');
@@ -919,6 +937,36 @@ export default function DrawTab({
               </div>
             )}
 
+            {!claimResult && !isAdmin && Boolean(getPhoneLast4(selectedPlayer.phone)) && (
+              <div className="form-group" style={{ textAlign: 'left', marginBottom: 14 }}>
+                <label htmlFor="draw-phone-last4" style={{ textAlign: 'center', marginBottom: 6 }}>
+                  Nhập 4 số cuối SĐT đăng ký để xác nhận
+                </label>
+                <input
+                  id="draw-phone-last4"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  autoComplete="off"
+                  placeholder="••••"
+                  value={phoneLast4Input}
+                  disabled={spinning}
+                  onChange={(e) => {
+                    const nextVal = e.target.value.replace(/\D/g, '').slice(0, 4);
+                    setPhoneLast4Input(nextVal);
+                    if (claimError) setClaimError('');
+                  }}
+                  style={{
+                    textAlign: 'center',
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontSize: '1.25rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.35em',
+                  }}
+                />
+              </div>
+            )}
+
             {claimError && (
               <div
                 style={{
@@ -949,7 +997,12 @@ export default function DrawTab({
                     id="confirm-claim-draw-btn"
                     type="button"
                     className="btn btn-primary"
-                    disabled={spinning}
+                    disabled={
+                      spinning ||
+                      (!isAdmin &&
+                        Boolean(getPhoneLast4(selectedPlayer.phone)) &&
+                        phoneLast4Input.length !== 4)
+                    }
                     onClick={handleConfirmClaim}
                   >
                     {spinning ? 'Đang quay...' : 'Quay số nhận mã'}
