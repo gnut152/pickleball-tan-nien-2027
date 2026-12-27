@@ -54,7 +54,7 @@ export function normalizeTeams(val) {
 
 export const DEFAULT_CONFIG = {
   title: 'Pickleball Nội Bộ Tân Niên 2027',
-  date: '2027-01-09T14:00:00+07:00',
+  date: '2027-01-09T13:30:00+07:00',
   venue: 'Cụm Sân Pickleball Nội Bộ',
   registrationOpen: true,
   adminPin: '2027',

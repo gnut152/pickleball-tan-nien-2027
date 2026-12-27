@@ -12,8 +12,8 @@ import {
 } from 'lucide-react';
 
 const DATE_OPTIONS = [
-  { id: '2027-01-09', label: 'Thứ Bảy, 09/01/2027', iso: '2027-01-09T14:00:00+07:00' },
-  { id: '2027-01-16', label: 'Thứ Bảy, 16/01/2027', iso: '2027-01-16T14:00:00+07:00' },
+  { id: '2027-01-09', label: 'Thứ Bảy, 09/01/2027', iso: '2027-01-09T13:30:00+07:00' },
+  { id: '2027-01-16', label: 'Thứ Bảy, 16/01/2027', iso: '2027-01-16T13:30:00+07:00' },
 ];
 
 function getCountdown(targetIso) {
@@ -178,7 +178,7 @@ export default function OverviewTab({
           <span className="badge badge-done">Đã chốt</span>
         </div>
         <p style={{ marginTop: 8, marginBottom: 0, fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-          Thi đấu buổi chiều từ <strong className="mono" style={{ color: 'var(--text)' }}>14:00</strong> · Tiệc Gala Dinner Tân Niên bắt đầu lúc <strong className="mono" style={{ color: 'var(--text)' }}>18:00</strong>. Hạn chốt danh sách VĐV dự kiến: <strong className="mono" style={{ color: 'var(--text)' }}>07/01/2027</strong>.
+          Check-in từ <strong className="mono" style={{ color: 'var(--text)' }}>13:30</strong> · Tiệc Gala Dinner Tân Niên bắt đầu lúc <strong className="mono" style={{ color: 'var(--text)' }}>18:00</strong>. Hạn chốt danh sách VĐV dự kiến: <strong className="mono" style={{ color: 'var(--text)' }}>07/01/2027</strong>.
         </p>
       </section>
 
@@ -286,12 +286,12 @@ export default function OverviewTab({
             </thead>
             <tbody>
               <tr>
-                <td className="mono">14:00 – 14:30</td>
+                <td className="mono">13:30 – 14:00</td>
                 <td>Check-in, nhận nước &amp; khởi động</td>
                 <td>Chụp ảnh tập thể toàn công ty tại Backdrop</td>
               </tr>
               <tr>
-                <td className="mono">14:30 – 16:30</td>
+                <td className="mono">14:00 – 16:30</td>
                 <td>Thi đấu Vòng bảng (Round-Robin)</td>
                 <td>Chạm {config.pointsToWinGroup} điểm, thắng 2đ / thua 0đ</td>
               </tr>
